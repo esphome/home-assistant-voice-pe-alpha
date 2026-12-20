@@ -13,10 +13,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+permissions: {}
+
 jobs:
   build-firmware:
     name: Build Firmware
-    uses: esphome/workflows/.github/workflows/build.yml@b4e1d463edfdebb57f6e536e1d8627f36f9fbabc  # 2025.8.1
+    uses: esphome/workflows/.github/workflows/build.yml@025a1e6255610c498ed590403b7e510b69e474df  # 2026.4.1
+    permissions:
+      contents: read  # check out the configuration
     with:
       files: |
         home-assistant-voice.factory.yaml
@@ -29,6 +33,9 @@ jobs:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.owner == 'esphome'
     name: Comment on PR
     runs-on: ubuntu-latest
+    permissions:
+      actions: read  # list the artifacts of this run
+      pull-requests: write  # comment on the pull request
     needs:
       - build-firmware
     steps:
@@ -61,7 +68,7 @@ jobs:
     name: Upload to R2
     needs:
       - build-firmware
-    uses: esphome/workflows/.github/workflows/upload-to-r2.yml@b4e1d463edfdebb57f6e536e1d8627f36f9fbabc  # 2025.8.1
+    uses: esphome/workflows/.github/workflows/upload-to-r2.yml@025a1e6255610c498ed590403b7e510b69e474df  # 2026.4.1
     with:
       directory: ${{ github.event.repository.name }}
     secrets: inherit
@@ -82,7 +89,9 @@ jobs:
   upload-to-release:
     name: Upload to Release
     if: github.event_name == 'release'
-    uses: esphome/workflows/.github/workflows/upload-to-gh-release.yml@b4e1d463edfdebb57f6e536e1d8627f36f9fbabc  # 2025.8.1
+    uses: esphome/workflows/.github/workflows/upload-to-gh-release.yml@025a1e6255610c498ed590403b7e510b69e474df  # 2026.4.1
+    permissions:
+      contents: write  # upload the release assets
     needs:
       - build-firmware
     with:
@@ -91,7 +100,7 @@ jobs:
   promote-alpha:
     name: Promote to Alpha
     if: github.event_name == 'release'
-    uses: esphome/workflows/.github/workflows/promote-r2.yml@b4e1d463edfdebb57f6e536e1d8627f36f9fbabc  # 2025.8.1
+    uses: esphome/workflows/.github/workflows/promote-r2.yml@025a1e6255610c498ed590403b7e510b69e474df  # 2026.4.1
     needs:
       - upload-to-r2
     with:

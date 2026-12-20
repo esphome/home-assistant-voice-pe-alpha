@@ -4,6 +4,8 @@ on:
   release:
     types: [edited]
 
+permissions: {}
+
 jobs:
   update-latest:
     name: Update latest build version
